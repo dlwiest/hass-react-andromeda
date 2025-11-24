@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate PWA Icons</title>
+</head>
+<body>
+  <h1>Generating icons...</h1>
+  <p>Check your downloads folder for the generated icons.</p>
+
+  <script>
+    function generateIcon(size, filename) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Create gradient background (purple theme)
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#4c1d95');
+      gradient.addColorStop(0.5, '#1e3a8a');
+      gradient.addColorStop(1, '#312e81');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Add text
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${size / 4}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('A', size / 2, size / 2);
+
+      // Download
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    // Generate all required icons
+    setTimeout(() => {
+      generateIcon(192, 'pwa-192x192.png');
+      setTimeout(() => generateIcon(512, 'pwa-512x512.png'), 100);
+      setTimeout(() => generateIcon(180, 'apple-touch-icon.png'), 200);
+    }, 500);
+  </script>
+</body>
+</html>

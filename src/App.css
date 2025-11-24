@@ -1,0 +1,26 @@
+:root {
+  --color-background: #242753;
+  --color-divider: #242753;
+  --color-primary: #6D71CE;
+
+  --color-sidebar-from: #373D7A;
+  --color-sidebar-to: #222550;
+
+  --color-content-from: #3A4175;
+  --color-content-to: #242753;
+
+  --color-panel-from: #282B5A;
+  --color-panel-to: #262A58;
+
+  --color-status-bar: #1a1a2e;
+
+  --color-white: #ffffff;
+  --color-white-60: rgba(255, 255, 255, 0.6);
+  --color-white-50: rgba(255, 255, 255, 0.5);
+  --color-white-40: rgba(255, 255, 255, 0.4);
+  --color-white-10: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}

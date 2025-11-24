@@ -1,0 +1,78 @@
+.sidebar {
+  width: 100%;
+  height: 80px;
+  background: linear-gradient(to right, var(--color-sidebar-from), var(--color-sidebar-to));
+  border-top: 2px solid var(--color-divider);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    width: 80px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--color-sidebar-from), var(--color-sidebar-to));
+    border-top: none;
+    border-right: 2px solid var(--color-divider);
+    flex-direction: column;
+  }
+}
+
+.button {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.buttonInactive {
+  color: var(--color-white-50);
+  border-radius: 8px;
+}
+
+.buttonInactive:hover {
+  color: var(--color-white);
+  background-color: var(--color-white-10);
+}
+
+.buttonActive {
+  background-color: var(--color-content-from);
+  color: var(--color-white);
+}
+
+@media (min-width: 1024px) {
+  .buttonActive {
+    width: 100%;
+  }
+}
+
+.buttonActive::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--color-primary);
+}
+
+@media (min-width: 1024px) {
+  .buttonActive::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: 4px;
+    height: auto;
+  }
+}

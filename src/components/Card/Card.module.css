@@ -1,0 +1,6 @@
+.card {
+  background: linear-gradient(to bottom right, var(--color-panel-from), var(--color-panel-to));
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  overflow: hidden;
+}
