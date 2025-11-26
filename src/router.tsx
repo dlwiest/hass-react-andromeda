@@ -5,6 +5,7 @@ import { Overview } from './pages/Overview'
 import { FloorPlan } from './pages/FloorPlan'
 import { Cameras } from './pages/Cameras'
 import { ShoppingList } from './pages/ShoppingList'
+import { Batteries } from './pages/Batteries'
 import { Alerts } from './pages/Alerts'
 
 // Create hash history for iOS PWA compatibility
@@ -40,6 +41,12 @@ const shoppingListRoute = createRoute({
   component: ShoppingList,
 })
 
+const batteriesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/batteries',
+  component: Batteries,
+})
+
 const alertsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/alerts',
@@ -52,6 +59,7 @@ const routeTree = rootRoute.addChildren([
   floorPlanRoute,
   camerasRoute,
   shoppingListRoute,
+  batteriesRoute,
   alertsRoute,
 ])
 

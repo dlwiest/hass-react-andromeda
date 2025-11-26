@@ -1,6 +1,6 @@
 .cameraCard {
   grid-column: span 1;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   padding: 0;
   position: relative;
   border-radius: 0.75rem;
@@ -26,7 +26,7 @@
 }
 
 .spinner {
-  color: var(--color-white-40);
+  color: rgba(140, 130, 220, 0.6);
   animation: spin 1s linear infinite;
 }
 

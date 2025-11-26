@@ -1,4 +1,4 @@
-import { Home, Map, Camera, ShoppingCart, Bell } from 'lucide-react'
+import { Home, Map, Camera, ShoppingCart, Battery, Bell } from 'lucide-react'
 import { useMatchRoute, useNavigate } from '@tanstack/react-router'
 import styles from './Sidebar.module.css'
 
@@ -11,6 +11,7 @@ export const Sidebar = () => {
     { path: '/floor-plan', icon: Map, label: 'Floor Plan' },
     { path: '/cameras', icon: Camera, label: 'Cameras' },
     { path: '/shopping-list', icon: ShoppingCart, label: 'Shopping List' },
+    { path: '/batteries', icon: Battery, label: 'Batteries' },
     { path: '/alerts', icon: Bell, label: 'Alerts' },
   ]
 

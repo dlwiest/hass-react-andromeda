@@ -1,23 +1,35 @@
 :root {
-  --color-background: #242753;
-  --color-divider: #242753;
-  --color-primary: #6D71CE;
+  /* Base backgrounds - slate with purple tint */
+  --color-background: #0f0f1a;
+  --color-divider: #1a1a2e;
 
-  --color-sidebar-from: #373D7A;
-  --color-sidebar-to: #222550;
+  /* Primary accent - green */
+  --color-primary: #10b981;
+  --color-primary-light: #34d399;
+  --color-primary-dark: #059669;
 
-  --color-content-from: #3A4175;
-  --color-content-to: #242753;
+  /* Sidebar - purple tinted slate */
+  --color-sidebar-from: rgba(26, 26, 46, 0.95);
+  --color-sidebar-to: rgba(15, 15, 26, 0.98);
 
-  --color-panel-from: #282B5A;
-  --color-panel-to: #262A58;
+  /* Content area - purple tinted slate */
+  --color-content-from: #1e1e32;
+  --color-content-to: #13131e;
 
-  --color-status-bar: #1a1a2e;
+  /* Cards - purple tinted with slate */
+  --color-panel-from: rgba(88, 85, 135, 0.1);
+  --color-panel-to: rgba(67, 65, 107, 0.08);
+  --color-panel-border: rgba(110, 100, 180, 0.3);
+  --color-panel-hover-border: rgba(140, 130, 220, 0.5);
 
+  /* Status bar */
+  --color-status-bar: #0a0c14;
+
+  /* Text colors */
   --color-white: #ffffff;
   --color-white-60: rgba(255, 255, 255, 0.6);
   --color-white-50: rgba(255, 255, 255, 0.5);
-  --color-white-40: rgba(255, 255, 255, 0.4);
+  --color-white-40: rgba(148, 163, 184, 0.7);
   --color-white-10: rgba(255, 255, 255, 0.1);
 }
 
