@@ -505,6 +505,7 @@ function Security() {
   const doorLabel = kitchenDoor.state === 'unknown' || kitchenDoor.state === 'unavailable'
     ? 'Unknown'
     : kitchenDoor.isOn ? 'Reported open' : 'Reported closed'
+  const entryNeedsAttention = battery.isLow || kitchenDoor.isOn || kitchenLock.isUnlocked
   const lockDisabled = statusUnavailable || kitchenDoor.isOn || kitchenLock.isLocked || lockPending
   const lockActionLabel = lockPending
     ? 'Locking kitchen door…'
@@ -533,12 +534,12 @@ function Security() {
     <main className="page page--security">
       <header className="compact-page-header"><span className="eyebrow">Security</span></header>
 
-      <section className={`security-summary${battery.isLow ? ' needs-attention' : ''}${statusUnavailable ? ' is-unavailable' : ''}`}>
+      <section className={`security-summary${entryNeedsAttention ? ' needs-attention' : ''}${statusUnavailable ? ' is-unavailable' : ''}`}>
         <span className="security-summary__mark" aria-hidden="true" />
         <div>
           <span className="security-summary__label">Current entry status</span>
-          <strong>{statusUnavailable ? 'Entry status unavailable.' : battery.isLow ? 'One thing needs attention.' : 'No urgent entry alerts.'}</strong>
-          <p>{statusUnavailable ? 'Waiting for verified states from Home Assistant.' : battery.isLow ? `The kitchen door lock battery is at ${Math.round(battery.percentage!)}%.` : `Kitchen lock battery is ${Math.round(battery.percentage!)}%. Configured entry devices are not reporting an urgent exception.`}</p>
+          <strong>{statusUnavailable ? 'Entry status unavailable.' : kitchenDoor.isOn ? 'Kitchen door reported open.' : kitchenLock.isUnlocked ? 'Kitchen entry is unlocked.' : battery.isLow ? 'Lock battery needs attention.' : 'No urgent entry alerts.'}</strong>
+          <p>{statusUnavailable ? 'Waiting for verified states from Home Assistant.' : kitchenDoor.isOn ? 'Close the kitchen door before sending a lock command.' : kitchenLock.isUnlocked ? 'The door is reported closed and can be locked from this page.' : battery.isLow ? `The kitchen door lock battery is at ${Math.round(battery.percentage!)}%.` : `Kitchen lock battery is ${Math.round(battery.percentage!)}%. Configured entry devices are not reporting an urgent exception.`}</p>
         </div>
       </section>
 
