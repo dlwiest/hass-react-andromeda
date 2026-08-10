@@ -15,7 +15,7 @@
     "@fontsource/archivo": "^5.2.6",
     "@fontsource/archivo-black": "^5.2.6",
     "@phosphor-icons/react": "^2.1.10",
-    "hass-react": "github:dlwiest/hass-react#6e21bd2",
+    "hass-react": "1.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
