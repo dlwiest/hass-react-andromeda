@@ -465,9 +465,16 @@ export async function startGateway(options = {}) {
   server.listen(port, host, () => console.log(`Home dashboard gateway listening on ${host}:${port}`))
   gateway.start()
 
+  let shuttingDown = false
   const shutdown = () => {
+    if (shuttingDown) return
+    shuttingDown = true
     gateway.stop()
     server.close(() => process.exit(0))
+    // SSE clients are intentionally long-lived and otherwise keep server.close()
+    // waiting forever. Stop accepting first, then close those active sockets.
+    server.closeAllConnections?.()
+    setTimeout(() => process.exit(0), 5_000).unref()
   }
   process.on('SIGTERM', shutdown)
   process.on('SIGINT', shutdown)
