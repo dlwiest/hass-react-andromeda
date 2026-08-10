@@ -372,8 +372,10 @@ button.room-index-row { cursor: pointer; }
   .room-row .occupancy-status { display: none; }
   .security-summary { grid-template-columns: 1fr; }
   .shopping-summary { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .shopping-item { grid-template-columns: auto 1fr; }
-  .shopping-item__remove { grid-column: 2; justify-self: start; margin-top: -12px; }
+  .shopping-item { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; }
+  .shopping-item__toggle { width: 22px; height: 22px; }
+  .shopping-item__summary { min-width: 0; overflow-wrap: anywhere; }
+  .shopping-item__remove { grid-column: auto; justify-self: end; margin-top: 0; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
