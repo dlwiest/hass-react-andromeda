@@ -1,26 +1,27 @@
-import { Outlet } from '@tanstack/react-router'
-import { Sidebar } from './components/Sidebar'
-import { Header } from './components/Header'
-import styles from './App.module.css'
+import { useState } from 'react'
+import { HAProvider } from 'hass-react'
+import Dashboard from './Dashboard'
+import { dashboardTransport } from './dashboardTransport'
+import { basementMockData } from './mockData'
 
-const App = () => {
+const INITIAL_DEMO_MODE = new URLSearchParams(window.location.search).get('demo') === '1'
+
+function App() {
+  const [demoMode, setDemoMode] = useState(INITIAL_DEMO_MODE)
+  const dashboard = <Dashboard demoMode={demoMode} onDemoModeChange={setDemoMode} />
+
+  if (demoMode) {
+    return (
+      <HAProvider url="http://demo.invalid" mockMode mockData={basementMockData}>
+        {dashboard}
+      </HAProvider>
+    )
+  }
+
   return (
-    <div className={styles.outerContainer}>
-      <div
-        className={styles.statusBar}
-        style={{ height: 'env(safe-area-inset-top)' }}
-      />
-
-      <div className={styles.mainContainer}>
-        <Sidebar />
-        <div className={styles.contentArea}>
-          <Header />
-          <div className={styles.pageContent}>
-            <Outlet />
-          </div>
-        </div>
-      </div>
-    </div>
+    <HAProvider url={window.location.origin} transport={dashboardTransport}>
+      {dashboard}
+    </HAProvider>
   )
 }
 

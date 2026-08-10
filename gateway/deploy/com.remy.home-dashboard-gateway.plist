@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.remy.home-dashboard-gateway</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/remy/.local/bin/node</string>
+    <string>/Users/remy/Services/home-dashboard-gateway/server.mjs</string>
+  </array>
+  <key>UserName</key>
+  <string>remy</string>
+  <key>GroupName</key>
+  <string>staff</string>
+  <key>WorkingDirectory</key>
+  <string>/Users/remy/Services/home-dashboard-gateway</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>/Users/remy</string>
+    <key>HOME_DASHBOARD_CREDENTIALS</key>
+    <string>/Users/remy/Library/Application Support/HomeDashboard/credentials.json</string>
+    <key>HOME_DASHBOARD_HOST</key>
+    <string>127.0.0.1</string>
+    <key>HOME_DASHBOARD_PORT</key>
+    <string>8787</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/remy/Library/Logs/com.remy.home-dashboard-gateway.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/remy/Library/Logs/com.remy.home-dashboard-gateway.error.log</string>
+</dict>
+</plist>

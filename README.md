@@ -1,73 +1,53 @@
-# React + TypeScript + Vite
+# Home Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A no-login, LAN-only Home Assistant dashboard for `home.local`.
 
-Currently, two official plugins are available:
+The browser never receives Home Assistant credentials. The static React app uses
+`hass-react` through an injected same-origin transport, while the Node gateway
+maintains the authenticated Home Assistant WebSocket connection server-side.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- Editorial MCM overview, rooms, basement, and security views
+- Live allowlisted Home Assistant state over Server-Sent Events
+- Shared `todo.shopping_list` UI powered by `hass-react`'s `useTodo`
+- Five-minute idle return from secondary views to Overview
+- `?demo=1` mode with local mock data
+- Exact entity, attribute, command, and payload allowlists in the gateway
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The Vite development proxy targets `http://home.local` by default. Override it
+when testing another gateway:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+DASHBOARD_GATEWAY_TARGET=http://127.0.0.1:8787 npm run dev
 ```
+
+## Verification
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+Gateway implementation, tests, and deployment configuration are under
+[`gateway/`](gateway/). Credentials live outside this repository and outside the
+web root.
+
+## Production
+
+- Static files: `/Users/remy/Sites/home`
+- Gateway source: `/Users/remy/Services/home-dashboard-gateway`
+- Gateway listener: `127.0.0.1:8787`
+- Public URL: `http://home.local/`
+- Service: system LaunchDaemon `com.remy.home-dashboard-gateway`
+
+Production cutovers use staged directories and preserve timestamped rollback
+copies before replacing either the gateway or static site.
