@@ -279,7 +279,10 @@ button.room-index-row { cursor: pointer; }
 .entry-state small { color: var(--clay); font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .entry-state strong { color: var(--cream); font-size: 1.05rem; text-transform: uppercase; }
 .entry-state .state-alert { color: var(--mustard); }
-.disabled-action { width: 100%; margin-top: 20px; padding: 14px 18px; border: 0; border-radius: 0; background: var(--mustard); color: var(--ink); font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; cursor: not-allowed; opacity: .72; }
+.lock-action { width: 100%; margin-top: 20px; padding: 14px 18px; border: 0; border-radius: 0; background: var(--mustard); color: var(--ink); font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.lock-action:hover:not(:disabled), .lock-action:focus-visible:not(:disabled) { background: var(--cream); }
+.lock-action:disabled { cursor: not-allowed; opacity: .58; }
+.lock-action-error { margin: 12px 0 0; color: var(--mustard); font-weight: 800; }
 .camera-stub { min-height: 82px; margin-top: 8px; padding: 16px; border: 0; background: var(--ink); color: var(--cream); display: flex; flex-direction: column; justify-content: center; gap: 7px; position: relative; }
 .camera-stub::before { position: absolute; inset: 8px; border: 2px solid var(--mustard); clip-path: polygon(0 0, 18px 0, 18px 2px, 2px 2px, 2px 18px, 0 18px, 0 0, 100% 0, 100% 18px, calc(100% - 2px) 18px, calc(100% - 2px) 2px, calc(100% - 18px) 2px, calc(100% - 18px) 0, 100% 0, 100% 100%, calc(100% - 18px) 100%, calc(100% - 18px) calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) calc(100% - 18px), 100% calc(100% - 18px), 100% 100%, 0 100%, 0 calc(100% - 18px), 2px calc(100% - 18px), 2px calc(100% - 2px), 18px calc(100% - 2px), 18px 100%, 0 100%); content: ''; pointer-events: none; }
 .camera-stub span { color: var(--cream); font-weight: 800; text-transform: uppercase; }

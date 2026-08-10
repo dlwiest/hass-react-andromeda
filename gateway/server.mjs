@@ -16,6 +16,7 @@ const MAX_COMMAND_BODY_BYTES = 4_096
 const MAX_TODO_ITEM_LENGTH = 255
 const MAX_TODO_UID_LENGTH = 512
 const TODO_ENTITY_ID = 'todo.shopping_list'
+const LOCK_ENTITY_ID = 'lock.node_13'
 const TODO_SERVICES = new Set([
   'get_items',
   'add_item',
@@ -219,7 +220,7 @@ export class HomeAssistantGateway extends EventEmitter {
     }, SNAPSHOT_TIMEOUT_MS)
   }
 
-  callTodoService(service, serviceData, returnResponse = false) {
+  callService(domain, service, serviceData, returnResponse = false) {
     if (!this.connected || !this.ws || this.ws.readyState !== this.WebSocket.OPEN) {
       return Promise.reject(new Error('Home Assistant is disconnected'))
     }
@@ -228,7 +229,7 @@ export class HomeAssistantGateway extends EventEmitter {
     const message = {
       id,
       type: 'call_service',
-      domain: 'todo',
+      domain,
       service,
       service_data: serviceData,
     }
@@ -248,6 +249,10 @@ export class HomeAssistantGateway extends EventEmitter {
         reject(error)
       }
     })
+  }
+
+  callTodoService(service, serviceData, returnResponse = false) {
+    return this.callService('todo', service, serviceData, returnResponse)
   }
 
   rejectPendingRequests(error) {
@@ -356,10 +361,41 @@ export function validateTodoCommand(body) {
   }
 
   return {
+    domain: 'todo',
     service: body.service,
     serviceData: { ...data },
     returnResponse: body.return_response === true,
   }
+}
+
+export function validateLockCommand(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new HttpError(400, 'Request body must be a JSON object')
+  }
+  if (!hasOnlyKeys(body, new Set(['type', 'domain', 'service', 'service_data']))) {
+    throw new HttpError(400, 'Request body contains unsupported fields')
+  }
+  if (body.type !== 'call_service' || body.domain !== 'lock' || body.service !== 'lock') {
+    throw new HttpError(403, 'Command is not allowed')
+  }
+  const data = body.service_data
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new HttpError(400, 'service_data must be a JSON object')
+  }
+  if (!hasOnlyKeys(data, new Set(['entity_id']))) {
+    throw new HttpError(400, 'lock contains unsupported fields')
+  }
+  if (data.entity_id !== LOCK_ENTITY_ID) throw new HttpError(403, 'Entity is not allowed')
+  return {
+    domain: 'lock',
+    service: 'lock',
+    serviceData: { entity_id: LOCK_ENTITY_ID },
+    returnResponse: false,
+  }
+}
+
+export function validateDashboardCommand(body) {
+  return body?.domain === 'lock' ? validateLockCommand(body) : validateTodoCommand(body)
 }
 
 async function readJsonBody(request) {
@@ -406,8 +442,9 @@ export function createGatewayServer(gateway) {
     if (url.pathname === '/dashboard-api/command') {
       if (request.method !== 'POST') return sendJson(response, 405, { error: 'Method not allowed' })
       try {
-        const command = validateTodoCommand(await readJsonBody(request))
-        const result = await gateway.callTodoService(
+        const command = validateDashboardCommand(await readJsonBody(request))
+        const result = await gateway.callService(
+          command.domain,
           command.service,
           command.serviceData,
           command.returnResponse,

@@ -3,7 +3,7 @@
 This directory contains the server-side Home Assistant gateway used by the
 dashboard. It keeps OAuth refresh credentials out of the browser, publishes an
 allowlisted/sanitized state stream, and exposes one deliberately narrow command
-endpoint for `hass-react`'s `useTodo('todo.shopping_list')` hook.
+endpoint for shopping-list operations and locking the Kitchen Door Lock.
 
 ## Command API
 
@@ -16,9 +16,10 @@ endpoint for `hass-react`'s `useTodo('todo.shopping_list')` hook.
   `completed`
 - `todo.remove_item` for `todo.shopping_list`
 - `todo.remove_completed_items` for `todo.shopping_list`
+- `lock.lock` for `lock.node_13` (Kitchen Door Lock)
 
-The response body is the Home Assistant WebSocket command `result` itself. In
-particular, `get_items` retains the `{ response: { "todo.shopping_list": ... } }`
+Unlocking and opening are intentionally rejected. The response body is the Home
+Assistant WebSocket command `result` itself. In particular, `get_items` retains the `{ response: { "todo.shopping_list": ... } }`
 envelope expected by `hass-react`. This is not a general Home Assistant proxy.
 
 Requests must use `application/json`, are capped at 4096 bytes, and are checked

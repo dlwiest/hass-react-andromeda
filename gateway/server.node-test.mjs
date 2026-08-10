@@ -73,7 +73,7 @@ test('HTTP gateway exposes health, sanitized states, SSE, and the scoped command
     getHealth() { return { connected: true, stateCount: 1, lastEventAt: null, lastSnapshotAt: null, lastError: null } }
     getStates() { return this.states }
     snapshot() { return { ...this.getHealth(), states: this.getStates() } }
-    async callTodoService() { throw new Error('not used') }
+    async callService() { throw new Error('not used') }
   }
 
   const server = createGatewayServer(new FakeGateway())
@@ -105,13 +105,13 @@ function todoCommand(service, serviceData = {}, returnResponse) {
   return command
 }
 
-async function startHttpGateway(t, callTodoService) {
+async function startHttpGateway(t, callService) {
   class FakeGateway extends EventEmitter {
     connected = true
     getHealth() { return { connected: true, stateCount: 0 } }
     getStates() { return [] }
     snapshot() { return { ...this.getHealth(), states: [] } }
-    callTodoService(...args) { return callTodoService(...args) }
+    callService(...args) { return callService(...args) }
   }
   const server = createGatewayServer(new FakeGateway())
   server.listen(0, '127.0.0.1')
@@ -141,7 +141,7 @@ test('command route preserves the get_items response envelope expected by useTod
   })
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), result)
-  assert.deepEqual(received, ['get_items', { entity_id: 'todo.shopping_list' }, true])
+  assert.deepEqual(received, ['todo', 'get_items', { entity_id: 'todo.shopping_list' }, true])
 })
 
 test('command route allows only the four validated todo mutations', async (t) => {
@@ -166,12 +166,39 @@ test('command route allows only the four validated todo mutations', async (t) =>
     assert.equal(response.status, 200)
     assert.equal(await response.json(), null)
   }
-  assert.deepEqual(calls.map(([service]) => service), [
-    'add_item',
-    'update_item',
-    'remove_item',
-    'remove_completed_items',
+  assert.deepEqual(calls.map(([domain, service]) => `${domain}.${service}`), [
+    'todo.add_item',
+    'todo.update_item',
+    'todo.remove_item',
+    'todo.remove_completed_items',
   ])
+})
+
+test('command route allows locking only the Kitchen Door Lock', async (t) => {
+  const calls = []
+  const baseUrl = await startHttpGateway(t, async (...args) => {
+    calls.push(args)
+    return null
+  })
+  const send = (command) => fetch(`${baseUrl}/dashboard-api/command`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(command),
+  })
+  const lockCommand = (service = 'lock', entity_id = 'lock.node_13', extra = {}) => ({
+    type: 'call_service',
+    domain: 'lock',
+    service,
+    service_data: { entity_id, ...extra },
+  })
+
+  assert.equal((await send(lockCommand())).status, 200)
+  assert.equal((await send(lockCommand('unlock'))).status, 403)
+  assert.equal((await send(lockCommand('open'))).status, 403)
+  assert.equal((await send(lockCommand('lock', 'lock.other'))).status, 403)
+  assert.equal((await send(lockCommand('lock', 'lock.node_13', { code: '1234' }))).status, 400)
+  assert.equal((await send({ ...lockCommand(), return_response: true })).status, 400)
+  assert.deepEqual(calls, [['lock', 'lock', { entity_id: 'lock.node_13' }, false]])
 })
 
 test('command route rejects methods, media types, arbitrary proxying, and invalid fields', async (t) => {

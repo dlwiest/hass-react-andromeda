@@ -497,12 +497,37 @@ function Security() {
   const kitchenLock = useLock('lock.node_13')
   const kitchenDoor = useBinarySensor('binary_sensor.node_13_current_status_of_the_door')
   const battery = useKitchenLockBattery()
+  const [lockPending, setLockPending] = useState(false)
+  const [lockError, setLockError] = useState<string | null>(null)
   const statusUnavailable = [kitchenLock.state, kitchenDoor.state]
     .some((state) => state === 'unknown' || state === 'unavailable') || !battery.available
   const lockLabel = kitchenLock.isLocked ? 'Locked' : kitchenLock.isUnlocked ? 'Unlocked' : 'Unknown'
   const doorLabel = kitchenDoor.state === 'unknown' || kitchenDoor.state === 'unavailable'
     ? 'Unknown'
     : kitchenDoor.isOn ? 'Reported open' : 'Reported closed'
+  const lockDisabled = statusUnavailable || kitchenDoor.isOn || kitchenLock.isLocked || lockPending
+  const lockActionLabel = lockPending
+    ? 'Locking kitchen door…'
+    : kitchenLock.isLocked
+      ? 'Kitchen door is locked'
+      : kitchenDoor.isOn
+        ? 'Close door before locking'
+        : statusUnavailable
+          ? 'Lock status unavailable'
+          : 'Lock kitchen door'
+
+  const lockKitchenDoor = async () => {
+    if (lockDisabled) return
+    setLockPending(true)
+    setLockError(null)
+    try {
+      await kitchenLock.lock()
+    } catch (error) {
+      setLockError(error instanceof Error ? error.message : 'The kitchen door could not be locked.')
+    } finally {
+      setLockPending(false)
+    }
+  }
 
   return (
     <main className="page page--security">
@@ -525,8 +550,11 @@ function Security() {
             <span><small>Door</small><strong>{doorLabel}</strong></span>
             <span><small>Battery</small><strong className={battery.isLow ? 'state-alert' : ''}>{battery.available ? `${Math.round(battery.percentage!)}%` : 'Unknown'}</strong></span>
           </div>
-          <p className="panel-note">Status is live. Unlocking is intentionally unavailable from this first dashboard pass.</p>
-          <button className="disabled-action" disabled>Hold to unlock · Not enabled</button>
+          <p className="panel-note">Status is live. Locking is available here; unlocking remains in Home Assistant until passkey protection can be enabled.</p>
+          <button className="lock-action" type="button" disabled={lockDisabled} onClick={() => void lockKitchenDoor()}>
+            {lockActionLabel}
+          </button>
+          {lockError ? <p className="lock-action-error" role="alert">{lockError}</p> : null}
         </article>
 
         <article className="security-card security-card--cameras">
